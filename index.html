@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filigrane - PDF & Images</title>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .file-upload {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px;
+            border: 3px dashed #d0d0d0;
+            border-radius: 12px;
+            background: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .file-upload:hover, .file-upload.dragover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .file-upload input[type="file"] {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .file-upload-text {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .file-upload-hint {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .file-list {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .file-list.active {
+            display: block;
+        }
+
+        .file-item {
+            padding: 8px;
+            background: white;
+            margin-bottom: 5px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #e0e0e0;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+        }
+
+        .slider-value {
+            min-width: 50px;
+            text-align: right;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .privacy-note {
+            margin-top: 20px;
+            padding: 12px;
+            background: #e8f5e9;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #2e7d32;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Filigrane PDF</h1>
+        <p class="subtitle">Ajoutez un filigrane personnalise a vos documents PDF</p>
+
+        <div class="form-group">
+            <label for="text">Texte du filigrane</label>
+            <input type="text" id="text" value="CONFIDENTIEL">
+        </div>
+
+        <div class="form-group">
+            <label>Fichiers PDF</label>
+            <div class="file-upload" id="dropZone">
+                <div class="file-upload-icon">📁</div>
+                <div class="file-upload-text">Cliquez ou deposez vos fichiers PDF ici</div>
+                <div class="file-upload-hint">Traitement 100% local dans votre navigateur</div>
+                <input type="file" id="fileInput" accept=".pdf" multiple>
+            </div>
+            <div class="file-list" id="fileList"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Opacite</label>
+            <div class="slider-container">
+                <input type="range" id="opacity" min="5" max="100" value="20" oninput="document.getElementById('opacityVal').textContent=this.value+'%'">
+                <span class="slider-value" id="opacityVal">20%</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Taille de police</label>
+            <div class="slider-container">
+                <input type="range" id="fontSize" min="20" max="120" value="50" oninput="document.getElementById('fontVal').textContent=this.value">
+                <span class="slider-value" id="fontVal">50</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Rotation</label>
+            <div class="slider-container">
+                <input type="range" id="rotation" min="0" max="90" value="45" oninput="document.getElementById('rotVal').textContent=this.value+'°'">
+                <span class="slider-value" id="rotVal">45°</span>
+            </div>
+        </div>
+
+        <button id="processBtn" disabled>Ajouter le filigrane</button>
+
+        <div class="privacy-note">
+            🔒 Vos fichiers ne quittent jamais votre navigateur
+        </div>
+    </div>
+
+    <script>
+        const { PDFDocument, rgb, degrees } = PDFLib;
+
+        let selectedFiles = [];
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+        const processBtn = document.getElementById('processBtn');
+        const dropZone = document.getElementById('dropZone');
+
+        // Drag and drop
+        ['dragenter', 'dragover'].forEach(e => {
+            dropZone.addEventListener(e, (ev) => {
+                ev.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(e => {
+            dropZone.addEventListener(e, (ev) => {
+                ev.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = Array.from(e.dataTransfer.files).filter(f => f.type === 'application/pdf');
+            if (files.length) {
+                selectedFiles = files;
+                updateFileList();
+            }
+        });
+
+        fileInput.addEventListener('change', () => {
+            selectedFiles = Array.from(fileInput.files);
+            updateFileList();
+        });
+
+        function updateFileList() {
+            fileList.innerHTML = '';
+            if (selectedFiles.length > 0) {
+                fileList.classList.add('active');
+                selectedFiles.forEach(file => {
+                    const div = document.createElement('div');
+                    div.className = 'file-item';
+                    div.textContent = '📄 ' + file.name;
+                    fileList.appendChild(div);
+                });
+                processBtn.disabled = false;
+            } else {
+                fileList.classList.remove('active');
+                processBtn.disabled = true;
+            }
+        }
+
+        processBtn.addEventListener('click', async () => {
+            if (selectedFiles.length === 0) return;
+
+            const text = document.getElementById('text').value || 'FILIGRANE';
+            const opacity = parseInt(document.getElementById('opacity').value) / 100;
+            const fontSize = parseInt(document.getElementById('fontSize').value);
+            const rotation = parseInt(document.getElementById('rotation').value);
+
+            processBtn.disabled = true;
+            processBtn.textContent = 'Traitement en cours...';
+
+            try {
+                for (const file of selectedFiles) {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdfDoc = await PDFDocument.load(arrayBuffer);
+                    const pages = pdfDoc.getPages();
+
+                    for (const page of pages) {
+                        const { width, height } = page.getSize();
+
+                        page.drawText(text, {
+                            x: width / 2 - (text.length * fontSize * 0.3),
+                            y: height / 2,
+                            size: fontSize,
+                            color: rgb(0.5, 0.5, 0.5),
+                            opacity: opacity,
+                            rotate: degrees(rotation),
+                        });
+                    }
+
+                    const pdfBytes = await pdfDoc.save();
+                    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = file.name.replace('.pdf', '_watermarked.pdf');
+                    a.click();
+
+                    URL.revokeObjectURL(url);
+                }
+            } catch (err) {
+                alert('Erreur: ' + err.message);
+            }
+
+            processBtn.disabled = false;
+            processBtn.textContent = 'Ajouter le filigrane';
+        });
+    </script>
+</body>
+</html>

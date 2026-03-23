@@ -1,0 +1,7 @@
+services:
+  filigrane-pdf:
+    build: .
+    container_name: filigrane-pdf
+    ports:
+      - "8080:80"
+    restart: unless-stopped
